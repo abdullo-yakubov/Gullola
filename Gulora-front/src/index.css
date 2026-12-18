@@ -1,0 +1,309 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Dynamic CSS custom properties — values change in dark mode */
+:root {
+  color-scheme: light;
+  --gulora-forest: #233f33;
+  --gulora-sage: #829782;
+  --gulora-ivory: #f7f4ed;
+  --gulora-rose: #e9c9ca;
+  --gulora-gold: #b99565;
+  --gulora-charcoal: #222522;
+
+  --cream: #f7f4ed;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --green-deep: #233f33;
+  --green-light: #829782;
+  --rose-dust: #e9c9ca;
+  --ink: #222522;
+  --muted: #5c635c;
+  --error: #c0392b;
+  --border: #e5dfd3;
+  --gold: #b99565;
+}
+
+.dark {
+  color-scheme: dark;
+  --cream: #161b18;
+  --surface: #1e2621;
+  --surface-elevated: #26312a;
+  --green-deep: #3a6351;
+  --green-light: #829782;
+  --rose-dust: #c89698;
+  --ink: #f7f4ed;
+  --muted: #9aa59a;
+  --error: #e05858;
+  --border: #2e3b33;
+  --gold: #d4af7a;
+}
+
+/* Tailwind v4: inline = CSS vars are referenced, not inlined */
+@theme inline {
+  --color-cream: var(--cream);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-green-deep: var(--green-deep);
+  --color-green-light: var(--green-light);
+  --color-rose-dust: var(--rose-dust);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-error: var(--error);
+  --color-border: var(--border);
+  --color-gold: var(--gold);
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Promo banner — warm green gradient with a soft gold glow */
+.promo-gradient {
+  background:
+    radial-gradient(
+      120% 140% at 15% 0%,
+      color-mix(in srgb, var(--gold) 22%, transparent) 0%,
+      transparent 55%
+    ),
+    linear-gradient(135deg, var(--green-deep) 0%, var(--green-light) 100%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+/* Quiet, compact scrollbar that follows the store palette. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--green-deep) 55%, transparent) transparent;
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--green-deep) 45%, var(--cream));
+  border: 2px solid var(--cream);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--green-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.store-hero {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  overflow: hidden;
+  isolation: isolate;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border);
+  border-radius: clamp(1.25rem, 3vw, 2.5rem);
+  background: color-mix(in srgb, var(--cream) 80%, var(--rose-dust));
+}
+
+.store-hero-copy {
+  display: grid;
+  align-content: center;
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  padding: clamp(1.4rem, 5.5vw, 5rem);
+}
+
+.store-hero-photo {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.occasion-rail {
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+
+.occasion-rail > button { scroll-snap-align: start; }
+
+@media (max-width: 767px) {
+  .store-hero { grid-template-columns: 1fr; }
+  .store-hero-photo { aspect-ratio: 16 / 9; }
+}
+
+#root {
+  min-height: 100svh;
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Skeleton loader */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--cream) 25%, var(--border) 50%, var(--cream) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 8px;
+}
+
+/* Shake error animation */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+.shake {
+  animation: shake 0.3s ease-in-out;
+}
+
+@keyframes petal-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: var(--tx, translate(20px, -30px)) scale(0.3);
+  }
+}
+.petal-burst {
+  animation: petal-burst 0.7s ease-out forwards;
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06) translate(1%, 0.5%);
+  }
+}
+.kenburns {
+  animation: kenburns 10s ease-in-out alternate infinite;
+}
+
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw-check {
+  animation: draw-check 0.3s ease forwards;
+}
+
+@keyframes draw-check-lg {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Triggered after the circle scales in (~400ms delay) */
+.draw-check-lg {
+  animation: draw-check-lg 0.35s 0.4s ease forwards;
+}
+
+/* Float — gentle up/down for empty state hero emojis */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.float {
+  animation: float 2.8s ease-in-out infinite;
+}
+
+/* fadeSlideIn — used by Input error messages */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-slide-in {
+  animation: fadeSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Reduced motion: keep functional feedback, drop decorative effects. */
+@media (prefers-reduced-motion: reduce) {
+  /* Kill decorative-only animations */
+  .kenburns {
+    animation: none !important;
+  }
+  .petal-burst {
+    display: none !important;
+  }
+  .float {
+    animation: none !important;
+  }
+
+  /* Skeleton shimmer: keep the gradient but stop moving it */
+  .skeleton {
+    animation: none !important;
+    background-position: 0 0 !important;
+  }
+
+  /* Draw-check still fires — just instant */
+  .draw-check,
+  .draw-check-lg {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}
