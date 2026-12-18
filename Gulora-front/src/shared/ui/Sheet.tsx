@@ -38,7 +38,9 @@ export function Sheet({ open, onClose, side = 'right', children, title }: SheetP
   const titleId = useId()
   const panel = useRef<HTMLDivElement>(null)
   const latestClose = useRef(onClose)
-  useEffect(() => { latestClose.current = onClose }, [onClose])
+  useEffect(() => {
+    latestClose.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (open) document.body.style.overflow = 'hidden'
@@ -55,13 +57,18 @@ export function Sheet({ open, onClose, side = 'right', children, title }: SheetP
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') latestClose.current()
       if (e.key !== 'Tab') return
-      const items = Array.from(panel.current?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]'
-      ) ?? [])
+      const items = Array.from(
+        panel.current?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]'
+        ) ?? []
+      )
       const first = items[0]
       const last = items.at(-1)
       if (!first || !last) return
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+      if (
+        e.shiftKey &&
+        (document.activeElement === first || document.activeElement === panel.current)
+      ) {
         e.preventDefault()
         last.focus()
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -79,7 +86,12 @@ export function Sheet({ open, onClose, side = 'right', children, title }: SheetP
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[100]" role="dialog" aria-modal aria-labelledby={title ? titleId : undefined}>
+        <div
+          className="fixed inset-0 z-[100]"
+          role="dialog"
+          aria-modal
+          aria-labelledby={title ? titleId : undefined}
+        >
           <motion.div
             ref={panel}
             tabIndex={-1}
@@ -104,7 +116,9 @@ export function Sheet({ open, onClose, side = 'right', children, title }: SheetP
             )}
             {title && (
               <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-                <h2 id={titleId} className="font-serif text-xl font-semibold">{title}</h2>
+                <h2 id={titleId} className="font-serif text-xl font-semibold">
+                  {title}
+                </h2>
                 <button
                   onClick={onClose}
                   className="size-11 rounded-full flex items-center justify-center hover:bg-black/5 transition-colors"
@@ -114,7 +128,9 @@ export function Sheet({ open, onClose, side = 'right', children, title }: SheetP
                 </button>
               </div>
             )}
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+              {children}
+            </div>
           </motion.div>
         </div>
       )}

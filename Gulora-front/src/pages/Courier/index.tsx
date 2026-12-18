@@ -43,7 +43,9 @@ export function CourierPage() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <div className="mb-6">
         <h1 className="font-serif text-3xl font-semibold text-ink">Кабинет курьера</h1>
-        <p className="text-sm text-muted">Активные маршруты, контакты получателей и подтверждение вручения (M19)</p>
+        <p className="text-sm text-muted">
+          Активные маршруты, контакты получателей и подтверждение вручения (M19)
+        </p>
       </div>
 
       <div className="space-y-4">
@@ -74,14 +76,22 @@ export function CourierPage() {
               </Button>
               <Button
                 size="sm"
-                onClick={() => updateStatus(d.id, 'Delivered', `Заказ ${d.orderNumber}: доставлен!`)}
+                onClick={() =>
+                  updateStatus(d.id, 'Delivered', `Заказ ${d.orderNumber}: доставлен!`)
+                }
               >
                 <CheckCircle className="mr-1.5 h-4 w-4" /> Вручён (POD)
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => updateStatus(d.id, 'DeliveryFailed', `Зафиксирована недоставка по ${d.orderNumber}`)}
+                onClick={() =>
+                  updateStatus(
+                    d.id,
+                    'DeliveryFailed',
+                    `Зафиксирована недоставка по ${d.orderNumber}`
+                  )
+                }
               >
                 <XCircle className="mr-1.5 h-4 w-4" /> Недозвон
               </Button>

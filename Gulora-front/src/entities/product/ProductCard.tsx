@@ -183,7 +183,9 @@ export function ProductCard({ product, index = 0 }: Props) {
 
         {/* Info */}
         <div className="px-2.5 sm:px-4 pt-3 sm:pt-4 pb-3 flex flex-col gap-1.5 flex-1 min-w-0">
-          <p className="font-serif text-base sm:text-lg font-semibold text-ink line-clamp-2 leading-snug">{product.name}</p>
+          <p className="font-serif text-base sm:text-lg font-semibold text-ink line-clamp-2 leading-snug">
+            {product.name}
+          </p>
           <p className="text-xs text-muted line-clamp-1">{product.composition}</p>
           <div className="flex items-center gap-1 mt-0.5">
             <Star className="size-3 text-gold" fill="currentColor" strokeWidth={0} aria-hidden />
@@ -234,9 +236,12 @@ export function ProductCard({ product, index = 0 }: Props) {
               </svg>
               {t('common.added')}
             </>
+          ) : !product.inStock ? (
+            t('common.out_of_stock')
+          ) : product.kind === 'single' || !product.packagingOptions.includes('no_basket') ? (
+            t('catalog.choose_options')
           ) : (
-            !product.inStock ? t('common.out_of_stock') : product.kind === 'single' || !product.packagingOptions.includes('no_basket')
-              ? t('catalog.choose_options') : t('common.add_to_cart')
+            t('common.add_to_cart')
           )}
         </button>
       </div>

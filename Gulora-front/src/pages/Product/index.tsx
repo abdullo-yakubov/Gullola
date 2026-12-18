@@ -19,7 +19,13 @@ import { formatPrice, formatShort } from '@/shared/lib/format'
 import { toast } from '@/shared/ui/toast.store'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { ProductCard } from '@/entities/product/ProductCard'
-import { catalogImageSources, isCatalogIllustration, PLACEHOLDER_IMAGE, showImagePlaceholder, thumbImage } from '@/shared/lib/image'
+import {
+  catalogImageSources,
+  isCatalogIllustration,
+  PLACEHOLDER_IMAGE,
+  showImagePlaceholder,
+  thumbImage,
+} from '@/shared/lib/image'
 
 function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -90,7 +96,6 @@ export function ProductPage() {
     }
   }
 
-
   usePageTitle(product?.name)
 
   const touchStartX = useRef<number | null>(null)
@@ -143,9 +148,9 @@ export function ProductPage() {
   const avgRating = reviews
     ? reviews.reduce((s, r) => s + r.rating, 0) / (reviews.length || 1)
     : product.rating
-  const related = (catalog?.pages.flatMap((page) => page.items) ?? []).filter(
-    (p) => p.id !== product.id && p.occasions.some((o) => product.occasions.includes(o))
-  ).slice(0, 4)
+  const related = (catalog?.pages.flatMap((page) => page.items) ?? [])
+    .filter((p) => p.id !== product.id && p.occasions.some((o) => product.occasions.includes(o)))
+    .slice(0, 4)
 
   const currentPrice = unitPrice(
     product,
@@ -164,7 +169,6 @@ export function ProductPage() {
     toast.success(t('common.added_to_cart'))
     setTimeout(() => setAdded(false), 1500)
   }
-
 
   const navigateImg = (dir: 1 | -1) => {
     setActiveImg((i) => Math.max(0, Math.min(product.images.length - 1, i + dir)))
@@ -198,7 +202,14 @@ export function ProductPage() {
                 onClick={() => setActiveImg(i)}
                 className={`rounded-[10px] overflow-hidden aspect-square border-2 transition-all ${activeImg === i ? 'border-green-deep' : 'border-transparent hover:border-border'}`}
               >
-                <img src={thumbImage(img) || PLACEHOLDER_IMAGE} alt="" loading="lazy" decoding="async" onError={showImagePlaceholder} className="w-full h-full object-cover" />
+                <img
+                  src={thumbImage(img) || PLACEHOLDER_IMAGE}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onError={showImagePlaceholder}
+                  className="w-full h-full object-cover"
+                />
               </button>
             ))}
           </div>
@@ -407,7 +418,8 @@ export function ProductPage() {
             <Button
               size="lg"
               fullWidth
-              disabled={!product.inStock} onClick={handleAddToCart}
+              disabled={!product.inStock}
+              onClick={handleAddToCart}
               className={added ? 'bg-green-light' : ''}
             >
               {added ? (

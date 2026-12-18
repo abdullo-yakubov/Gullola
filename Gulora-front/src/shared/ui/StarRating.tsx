@@ -21,7 +21,11 @@ export function StarRating({ value, max = 5, onChange, size = 'sm' }: StarRating
   if (!onChange) {
     const rounded = Math.round(value * 10) / 10
     return (
-      <span className="inline-flex gap-0.5" role="img" aria-label={t('common.rating_aria', { value: rounded, max })}>
+      <span
+        className="inline-flex gap-0.5"
+        role="img"
+        aria-label={t('common.rating_aria', { value: rounded, max })}
+      >
         {stars.map((star) => (
           <Star
             key={star}
@@ -49,7 +53,9 @@ export function StarRating({ value, max = 5, onChange, size = 'sm' }: StarRating
             whileHover={{ scale: 1.22 }}
             whileTap={{ scale: 0.88 }}
             transition={{ type: 'spring', stiffness: 420, damping: 14 }}
-            className={cn('cursor-pointer p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-green-deep')}
+            className={cn(
+              'cursor-pointer p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-green-deep'
+            )}
             onMouseEnter={() => setHover(star)}
             onFocus={() => setHover(star)}
             onBlur={() => setHover(0)}

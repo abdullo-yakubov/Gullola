@@ -74,8 +74,10 @@ function FilterPanel({
   const [filters, setDraft] = useState(initialFilters)
   const [priceMin, setPriceMin] = useState<number | ''>(initialFilters.priceMin ?? '')
   const [priceMax, setPriceMax] = useState<number | ''>(initialFilters.priceMax ?? '')
-  const invalidPrice = (priceMin !== '' && priceMin < 0) || (priceMax !== '' && priceMax < 0)
-    || (priceMin !== '' && priceMax !== '' && priceMin > priceMax)
+  const invalidPrice =
+    (priceMin !== '' && priceMin < 0) ||
+    (priceMax !== '' && priceMax < 0) ||
+    (priceMin !== '' && priceMax !== '' && priceMin > priceMax)
 
   const apply = () => {
     setFilters({
@@ -294,7 +296,8 @@ export function CatalogPage() {
     setSearchParams(p)
   }
 
-  const { data, isLoading, isError, refetch, isFetchingNextPage, fetchNextPage, hasNextPage } = useProducts(filters)
+  const { data, isLoading, isError, refetch, isFetchingNextPage, fetchNextPage, hasNextPage } =
+    useProducts(filters)
   const products = data?.pages.flatMap((p) => p.items) || []
   const total = data?.pages[0]?.total || 0
 
@@ -338,19 +341,41 @@ export function CatalogPage() {
       {pathname === '/' && !searchParams.size && (
         <section className="store-hero">
           <div className="store-hero-copy">
-            <p className="text-sm font-semibold uppercase tracking-[.18em] text-green-deep">{t('catalog.hero_location')}</p>
-            <h1 className="font-serif text-[clamp(2.65rem,7vw,6.4rem)] leading-[.98] tracking-[-.055em]">{t('catalog.hero_title')}</h1>
-            <p className="max-w-sm text-sm sm:text-base text-muted">{t('catalog.hero_description')}</p>
+            <p className="text-sm font-semibold uppercase tracking-[.18em] text-green-deep">
+              {t('catalog.hero_location')}
+            </p>
+            <h1 className="font-serif text-[clamp(2.65rem,7vw,6.4rem)] leading-[.98] tracking-[-.055em]">
+              {t('catalog.hero_title')}
+            </h1>
+            <p className="max-w-sm text-sm sm:text-base text-muted">
+              {t('catalog.hero_description')}
+            </p>
             <div className="flex flex-wrap items-center gap-3">
-              <Link to="/catalog" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-green-deep px-5 font-semibold text-white">
+              <Link
+                to="/catalog"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-green-deep px-5 font-semibold text-white"
+              >
                 {t('nav.catalog')} <ArrowDownRight className="size-4" aria-hidden />
               </Link>
-              <button type="button" onClick={openAssistant} className="min-h-11 rounded-full border border-border px-4 text-sm font-semibold">
+              <button
+                type="button"
+                onClick={openAssistant}
+                className="min-h-11 rounded-full border border-border px-4 text-sm font-semibold"
+              >
                 {t('bot.cta')}
               </button>
             </div>
           </div>
-          <img src="/flowers/hero.jpg" srcSet="/flowers/hero-md.jpg 680w, /flowers/hero.jpg 1086w" sizes="(min-width: 1024px) 50vw, 100vw" width={1086} height={1448} fetchPriority="high" alt="" className="store-hero-photo" />
+          <img
+            src="/flowers/hero.jpg"
+            srcSet="/flowers/hero-md.jpg 680w, /flowers/hero.jpg 1086w"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            width={1086}
+            height={1448}
+            fetchPriority="high"
+            alt=""
+            className="store-hero-photo"
+          />
         </section>
       )}
       {/* Occasion chips */}
@@ -398,25 +423,27 @@ export function CatalogPage() {
       </AnimatePresence>
 
       {/* Promo banner */}
-      {!API_ENABLED && <AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-green-deep/10 border border-green-deep/20"
-        >
-          <Gift className="size-5 shrink-0 text-green-deep" aria-hidden />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-ink">{t('catalog.promo_label')}</p>
-            <p className="text-xs text-muted">{t('catalog.promo_hint')}</p>
-          </div>
-          <button
-            onClick={copyPromo}
-            className="shrink-0 min-h-9 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-deep text-white text-xs font-bold hover:bg-green-light transition-colors"
+      {!API_ENABLED && (
+        <AnimatePresence>
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-green-deep/10 border border-green-deep/20"
           >
-            {promoCopied ? t('catalog.copied') : PROMO_CODE}
-          </button>
-        </motion.div>
-      </AnimatePresence>}
+            <Gift className="size-5 shrink-0 text-green-deep" aria-hidden />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-ink">{t('catalog.promo_label')}</p>
+              <p className="text-xs text-muted">{t('catalog.promo_hint')}</p>
+            </div>
+            <button
+              onClick={copyPromo}
+              className="shrink-0 min-h-9 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-deep text-white text-xs font-bold hover:bg-green-light transition-colors"
+            >
+              {promoCopied ? t('catalog.copied') : PROMO_CODE}
+            </button>
+          </motion.div>
+        </AnimatePresence>
+      )}
 
       <div className="flex flex-col gap-6">
         <div className="flex-1 min-w-0">
@@ -437,9 +464,13 @@ export function CatalogPage() {
               ) : (
                 <>
                   {pathname === '/' && !searchParams.size ? (
-                    <h2 className="font-serif text-3xl font-semibold text-ink">{t('catalog.title')}</h2>
+                    <h2 className="font-serif text-3xl font-semibold text-ink">
+                      {t('catalog.title')}
+                    </h2>
                   ) : (
-                    <h1 className="font-serif text-3xl font-semibold text-ink">{filters.occasion ? t(`occasions.${filters.occasion}`) : t('catalog.title')}</h1>
+                    <h1 className="font-serif text-3xl font-semibold text-ink">
+                      {filters.occasion ? t(`occasions.${filters.occasion}`) : t('catalog.title')}
+                    </h1>
                   )}
                   {!isLoading && (
                     <p className="text-sm text-muted mt-0.5">
@@ -545,9 +576,7 @@ export function CatalogPage() {
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 md:gap-5">
             {isLoading
               ? Array.from({ length: 12 }, (_, i) => <ProductCardSkeleton key={i} />)
-              : products.map((p, i) => (
-                  <ProductCard key={p.id} product={p} index={i} />
-                ))}
+              : products.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
             {isFetchingNextPage &&
               Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={`next-${i}`} />)}
           </div>
@@ -556,7 +585,9 @@ export function CatalogPage() {
           {isError && (
             <div role="alert" className="text-center py-8">
               <p className="mb-3">{t('catalog.load_error')}</p>
-              <Button variant="outline" onClick={() => void refetch()}>{t('catalog.retry')}</Button>
+              <Button variant="outline" onClick={() => void refetch()}>
+                {t('catalog.retry')}
+              </Button>
             </div>
           )}
           {!isLoading && !isError && products.length === 0 && (

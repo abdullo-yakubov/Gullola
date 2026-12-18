@@ -104,7 +104,9 @@ export function CartDrawer() {
     const ok = await applyPromo(promoInput)
     setPromoLoading(false)
     if (ok) {
-      toast.success(t('cart.promo_success', { discount: formatShort(discountAmount()) + ' ' + t('common.som') }))
+      toast.success(
+        t('cart.promo_success', { discount: formatShort(discountAmount()) + ' ' + t('common.som') })
+      )
       setPromoInput('')
     } else {
       setPromoError(true)

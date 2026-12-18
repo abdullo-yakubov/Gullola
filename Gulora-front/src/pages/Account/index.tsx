@@ -434,9 +434,11 @@ function CancelDialog({ orderId, onClose }: { orderId: string; onClose: () => vo
       onClose()
     } catch (error) {
       const apiError = extractError(error)
-      toast.error(apiError.code === 'NETWORK_ERROR' || apiError.code === 'UNKNOWN'
-        ? t('account.cancel_failed')
-        : apiError.message)
+      toast.error(
+        apiError.code === 'NETWORK_ERROR' || apiError.code === 'UNKNOWN'
+          ? t('account.cancel_failed')
+          : apiError.message
+      )
     } finally {
       setCancelling(false)
     }

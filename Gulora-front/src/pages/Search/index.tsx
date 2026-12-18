@@ -191,13 +191,20 @@ export function SearchPage() {
             </div>
 
             {isLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" aria-busy="true">
-                {[0, 1, 2, 3].map((i) => <ProductCardSkeleton key={i} />)}
+              <div
+                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+                aria-busy="true"
+              >
+                {[0, 1, 2, 3].map((i) => (
+                  <ProductCardSkeleton key={i} />
+                ))}
               </div>
             ) : isError ? (
               <div role="alert" className="space-y-3 text-center py-8">
                 <p>{t('catalog.load_error')}</p>
-                <Button variant="outline" onClick={() => void refetch()}>{t('catalog.retry')}</Button>
+                <Button variant="outline" onClick={() => void refetch()}>
+                  {t('catalog.retry')}
+                </Button>
               </div>
             ) : results.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -237,7 +244,11 @@ export function SearchPage() {
             )}
             {hasNextPage && (
               <div className="mt-6 text-center">
-                <Button variant="outline" loading={isFetchingNextPage} onClick={() => void fetchNextPage()}>
+                <Button
+                  variant="outline"
+                  loading={isFetchingNextPage}
+                  onClick={() => void fetchNextPage()}
+                >
                   {t('common.show_more')}
                 </Button>
               </div>

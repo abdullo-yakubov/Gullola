@@ -193,8 +193,13 @@ export function QuickView() {
               )}
 
               <div className="flex gap-2 mt-auto pt-2">
-                {(product.kind === 'single' || !product.packagingOptions.includes('no_basket')) && product.inStock ? (
-                  <Link to={ROUTES.PRODUCT(product.slug)} onClick={close} className="flex min-h-11 items-center justify-center rounded-xl bg-green-deep px-4 text-sm font-semibold text-white">
+                {(product.kind === 'single' || !product.packagingOptions.includes('no_basket')) &&
+                product.inStock ? (
+                  <Link
+                    to={ROUTES.PRODUCT(product.slug)}
+                    onClick={close}
+                    className="flex min-h-11 items-center justify-center rounded-xl bg-green-deep px-4 text-sm font-semibold text-white"
+                  >
                     {t('catalog.choose_options')}
                   </Link>
                 ) : (

@@ -247,7 +247,7 @@ function BotWindow({ onClose }: { onClose: () => void }) {
   })
   const results = useMemo(
     () => (catalog.data ? filterProducts(answers, catalog.data) : []),
-    [catalog.data, answers],
+    [catalog.data, answers]
   )
   const loadingResults = step === 'results' && catalog.isPending
 
@@ -332,11 +332,19 @@ function BotWindow({ onClose }: { onClose: () => void }) {
               onSelect={(id) => handleAnswer(currentQuestion.id, id, currentQuestion.field)}
             />
           ) : step === 'results' && loadingResults ? (
-            <div key="loading" role="status" className="text-sm text-muted text-center py-5">{t('common.loading')}</div>
+            <div key="loading" role="status" className="text-sm text-muted text-center py-5">
+              {t('common.loading')}
+            </div>
           ) : step === 'results' && catalog.isError ? (
             <div role="alert" className="text-sm text-center py-5">
               <p>{t('catalog.load_error')}</p>
-              <button type="button" className="min-h-11 underline" onClick={() => void catalog.refetch()}>{t('catalog.retry')}</button>
+              <button
+                type="button"
+                className="min-h-11 underline"
+                onClick={() => void catalog.refetch()}
+              >
+                {t('catalog.retry')}
+              </button>
             </div>
           ) : step === 'results' ? (
             <ResultsScreen key="results" results={results} onReset={handleReset} />

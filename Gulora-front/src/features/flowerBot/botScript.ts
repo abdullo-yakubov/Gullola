@@ -100,15 +100,16 @@ export function filterProducts(answers: BotAnswers, products: Product[]): Produc
   const forWhomTags = forWhom ? (FOR_WHOM_MAP[forWhom] ?? []) : []
   const [minP, maxP] = budget ? BUDGET_RANGE[budget] : [0, 99999]
 
-  return products.flatMap((product) => {
-    const option = getRecommendationOption(product)
-    if (!option || !product.inStock || (urgency === 'today' && !product.deliverToday)) return []
-    if (product.occasions.includes('funeral') !== (occasion === 'funeral')) return []
-    if (option.price < minP || option.price > maxP) return []
-    const matches = (tags: string[]) => product.occasions.some((tag) => tags.includes(tag))
-    const score = Number(matches(occasionTags)) * 2 + Number(matches(forWhomTags))
-    return [{ product, score, price: option.price }]
-  })
+  return products
+    .flatMap((product) => {
+      const option = getRecommendationOption(product)
+      if (!option || !product.inStock || (urgency === 'today' && !product.deliverToday)) return []
+      if (product.occasions.includes('funeral') !== (occasion === 'funeral')) return []
+      if (option.price < minP || option.price > maxP) return []
+      const matches = (tags: string[]) => product.occasions.some((tag) => tags.includes(tag))
+      const score = Number(matches(occasionTags)) * 2 + Number(matches(forWhomTags))
+      return [{ product, score, price: option.price }]
+    })
     .sort((a, b) => b.score - a.score || b.product.rating - a.product.rating || a.price - b.price)
     .slice(0, 3)
     .map(({ product }) => product)
@@ -117,6 +118,8 @@ export function filterProducts(answers: BotAnswers, products: Product[]): Produc
 export function getRecommendationOption(product: Product) {
   const size = product.sizes.find(({ label }) => label === 'M') ?? product.sizes[0]
   if (!size) return undefined
-  const packaging = product.packagingOptions.includes('no_basket') ? 'no_basket' : product.packagingOptions[0] ?? 'no_basket'
+  const packaging = product.packagingOptions.includes('no_basket')
+    ? 'no_basket'
+    : (product.packagingOptions[0] ?? 'no_basket')
   return { size, packaging, price: unitPrice(product, size, packaging) }
 }

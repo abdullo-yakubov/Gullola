@@ -16,9 +16,25 @@ export function LogoMark({ className, tone = 'default' }: LogoMarkProps) {
       focusable="false"
       className={cn('shrink-0', className)}
     >
-      <rect x="1" y="1" width="30" height="30" rx="11" fill={tone === 'inverse' ? '#F7F4ED' : '#233F33'} />
-      <path d="M16 15.5c-5.7 0-8.5-3-8.5-8 4.6.4 7.4 3.1 8.5 8Zm0 0c5.7 0 8.5-3 8.5-8-4.6.4-7.4 3.1-8.5 8Zm0-2.2c-2.8-2.8-2.8-5.6 0-8.6 2.8 3 2.8 5.8 0 8.6Z" fill={tone === 'inverse' ? '#B99565' : '#E9C9CA'} />
-      <path d="M16 16v10m0-3c-3.4 0-5.7-1.5-6.7-4m6.7 2.1c3.1 0 5.1-1.3 6.3-3.4" fill="none" stroke={tone === 'inverse' ? '#233F33' : '#829782'} strokeWidth="1.4" strokeLinecap="round" />
+      <rect
+        x="1"
+        y="1"
+        width="30"
+        height="30"
+        rx="11"
+        fill={tone === 'inverse' ? '#F7F4ED' : '#233F33'}
+      />
+      <path
+        d="M16 15.5c-5.7 0-8.5-3-8.5-8 4.6.4 7.4 3.1 8.5 8Zm0 0c5.7 0 8.5-3 8.5-8-4.6.4-7.4 3.1-8.5 8Zm0-2.2c-2.8-2.8-2.8-5.6 0-8.6 2.8 3 2.8 5.8 0 8.6Z"
+        fill={tone === 'inverse' ? '#B99565' : '#E9C9CA'}
+      />
+      <path
+        d="M16 16v10m0-3c-3.4 0-5.7-1.5-6.7-4m6.7 2.1c3.1 0 5.1-1.3 6.3-3.4"
+        fill="none"
+        stroke={tone === 'inverse' ? '#233F33' : '#829782'}
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }

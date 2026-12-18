@@ -33,9 +33,14 @@ describe('catalog purchase flow', () => {
     const base = { ...product, inStock: true, deliverToday: true }
     const matches: Product = { ...base, id: 'match', occasions: ['romantic'], rating: 4 }
     const fallback: Product = { ...base, id: 'fallback', occasions: ['birthday'], rating: 5 }
-    expect(filterProducts({ occasion: 'romance', urgency: 'today' }, [
-      fallback, matches, { ...matches, inStock: false }, { ...matches, deliverToday: false },
-    ]).map(({ id }) => id)).toEqual(['match', 'fallback'])
+    expect(
+      filterProducts({ occasion: 'romance', urgency: 'today' }, [
+        fallback,
+        matches,
+        { ...matches, inStock: false },
+        { ...matches, deliverToday: false },
+      ]).map(({ id }) => id)
+    ).toEqual(['match', 'fallback'])
   })
 })
 

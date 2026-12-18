@@ -9,7 +9,7 @@ const publicPath = (url: string) => resolve(__dirname, '../../../../public', url
 describe('image helpers', () => {
   it('srcset для иллюстрации каталога содержит три ширины', () => {
     expect(catalogImageSources('/flowers/red.jpg')).toBe(
-      '/flowers/red-sm.jpg 352w, /flowers/red-md.jpg 680w, /flowers/red.jpg 1086w',
+      '/flowers/red-sm.jpg 352w, /flowers/red-md.jpg 680w, /flowers/red.jpg 1086w'
     )
   })
 
@@ -27,7 +27,8 @@ describe('image helpers', () => {
 
   it('все файлы из srcset демокаталога существуют в public/', () => {
     const urls = new Set<string>(['/flowers/hero.jpg'])
-    for (const p of MOCK_PRODUCTS) for (const img of p.images) if (isCatalogIllustration(img)) urls.add(img)
+    for (const p of MOCK_PRODUCTS)
+      for (const img of p.images) if (isCatalogIllustration(img)) urls.add(img)
     expect(urls.size).toBeGreaterThan(1)
     const missing: string[] = []
     for (const url of urls) {

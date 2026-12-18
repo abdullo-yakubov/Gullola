@@ -64,7 +64,10 @@ export interface CreateOrderPayload {
   expectedTotal?: number
 }
 
-export type OrderQuoteInput = Pick<CreateOrderPayload, 'items' | 'addons' | 'deliveryZoneId' | 'deliveryDate' | 'promoCode' | 'redeemPoints'>
+export type OrderQuoteInput = Pick<
+  CreateOrderPayload,
+  'items' | 'addons' | 'deliveryZoneId' | 'deliveryDate' | 'promoCode' | 'redeemPoints'
+>
 
 export interface OrderQuote {
   itemsSubtotal: number
@@ -76,7 +79,10 @@ export interface OrderQuote {
   earnPoints: number
 }
 
-export async function apiQuoteOrder(payload: OrderQuoteInput, signal?: AbortSignal): Promise<OrderQuote> {
+export async function apiQuoteOrder(
+  payload: OrderQuoteInput,
+  signal?: AbortSignal
+): Promise<OrderQuote> {
   const { data } = await apiClient.post<{ data: OrderQuote }>('/orders/quote', payload, { signal })
   return data.data
 }
@@ -89,7 +95,10 @@ export interface CreateOrderResult {
   status: OrderStatus
 }
 
-export async function apiCreateOrder(payload: CreateOrderPayload, idempotencyKey: string): Promise<CreateOrderResult> {
+export async function apiCreateOrder(
+  payload: CreateOrderPayload,
+  idempotencyKey: string
+): Promise<CreateOrderResult> {
   const { data } = await apiClient.post<{ success: true; data: CreateOrderResult }>(
     '/orders',
     payload,

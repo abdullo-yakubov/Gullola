@@ -73,7 +73,10 @@ export function Header() {
         >
           <Logo compact />
         </Link>
-        <Link to="/catalog" className="hidden lg:inline-flex text-sm font-medium text-ink hover:text-green-deep">
+        <Link
+          to="/catalog"
+          className="hidden lg:inline-flex text-sm font-medium text-ink hover:text-green-deep"
+        >
           {t('nav.catalog')}
         </Link>
 

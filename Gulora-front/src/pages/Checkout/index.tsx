@@ -31,9 +31,7 @@ import { thumbImage } from '@/shared/lib/image'
 
 const DELIVERY_FEE = DELIVERY_PRICE_DEFAULT
 
-const PAYMENTS = [
-  { id: 'cash', tKey: 'checkout.pay_cash', icon: Banknote },
-] as const
+const PAYMENTS = [{ id: 'cash', tKey: 'checkout.pay_cash', icon: Banknote }] as const
 
 // Use TIME_SLOTS from deliveryConfig — single source of truth for time slot strings
 const TIMES = TIME_SLOTS
@@ -60,29 +58,37 @@ function getDeliveryDates(t: TFunction) {
 // Schema
 
 function makeSchema(t: TFunction) {
-  return z.object({
-    isGift: z.boolean(),
-    recipientName: z.string().optional(),
-    recipientPhone: z.string().optional(),
-    anonymous: z.boolean().optional(),
-    address: z.string().trim().min(5, t('checkout.err_address')).max(500),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t('checkout.err_date')),
-    time: z.string().refine((value) => TIMES.some((slot) => slot === value), t('checkout.err_time')),
-    payment: z.enum(['dc', 'alif', 'cash']),
-    name: z.string().trim().min(2, t('checkout.err_name')).max(100),
-    phone: z
-      .string()
-      .min(9, t('checkout.err_phone'))
-      .regex(/^\+992[0-9]{9}$/, t('checkout.err_phone_format')),
-  }).superRefine((data, ctx) => {
-    if (!data.isGift) return
-    if (!data.recipientName?.trim() || data.recipientName.length > 100) {
-      ctx.addIssue({ code: 'custom', path: ['recipientName'], message: t('checkout.err_name') })
-    }
-    if (!/^\+992[0-9]{9}$/.test(data.recipientPhone ?? '')) {
-      ctx.addIssue({ code: 'custom', path: ['recipientPhone'], message: t('checkout.err_phone_format') })
-    }
-  })
+  return z
+    .object({
+      isGift: z.boolean(),
+      recipientName: z.string().optional(),
+      recipientPhone: z.string().optional(),
+      anonymous: z.boolean().optional(),
+      address: z.string().trim().min(5, t('checkout.err_address')).max(500),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t('checkout.err_date')),
+      time: z
+        .string()
+        .refine((value) => TIMES.some((slot) => slot === value), t('checkout.err_time')),
+      payment: z.enum(['dc', 'alif', 'cash']),
+      name: z.string().trim().min(2, t('checkout.err_name')).max(100),
+      phone: z
+        .string()
+        .min(9, t('checkout.err_phone'))
+        .regex(/^\+992[0-9]{9}$/, t('checkout.err_phone_format')),
+    })
+    .superRefine((data, ctx) => {
+      if (!data.isGift) return
+      if (!data.recipientName?.trim() || data.recipientName.length > 100) {
+        ctx.addIssue({ code: 'custom', path: ['recipientName'], message: t('checkout.err_name') })
+      }
+      if (!/^\+992[0-9]{9}$/.test(data.recipientPhone ?? '')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['recipientPhone'],
+          message: t('checkout.err_phone_format'),
+        })
+      }
+    })
 }
 type FormData = z.infer<ReturnType<typeof makeSchema>>
 
@@ -240,13 +246,20 @@ export function CheckoutPage() {
   const localDelivery = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
   const localAddons = ADDONS.reduce((s, a) => s + (addonQtys[a.id] || 0) * a.price, 0)
   const maxPts = maxRedeemable(total() + localDelivery + localAddons)
-  const requestedPoints = usePoints && Math.min(redeemAmt, maxPts) >= MIN_REDEEM ? Math.min(redeemAmt, maxPts) : 0
+  const requestedPoints =
+    usePoints && Math.min(redeemAmt, maxPts) >= MIN_REDEEM ? Math.min(redeemAmt, maxPts) : 0
   const pricingInput = {
     items: items.map(({ product, size, quantity, packaging, stemCount }) => ({
-      productId: product.id, sizeId: size.id, quantity, packaging, stemCount,
+      productId: product.id,
+      sizeId: size.id,
+      quantity,
+      packaging,
+      stemCount,
     })),
     addons: ADDONS.filter((addon) => addonQtys[addon.id] > 0).map(({ id }) => ({
-      addonId: id, quantity: addonQtys[id], inscription: inscriptions[id] || undefined,
+      addonId: id,
+      quantity: addonQtys[id],
+      inscription: inscriptions[id] || undefined,
     })),
     deliveryDate: selectedDate ?? '',
     promoCode: promoCode || undefined,
@@ -263,7 +276,7 @@ export function CheckoutPage() {
   const discount = quote?.promoDiscount ?? discountAmount()
   const addonsTotal = quote?.addonsTotal ?? localAddons
   const pointsDiscount = quote?.pointsDiscount ?? requestedPoints
-  const grandTotal = quote?.total ?? (subtotal - discount + delivery + addonsTotal - pointsDiscount)
+  const grandTotal = quote?.total ?? subtotal - discount + delivery + addonsTotal - pointsDiscount
   const willEarn = quote?.earnPoints ?? calcEarn(grandTotal)
 
   const selectedPostcard = POSTCARD_DESIGNS.find((d) => d.id === selectedDesign)
@@ -283,8 +296,16 @@ export function CheckoutPage() {
   }
 
   const onSubmit = async (data: FormData) => {
-    if (loading || !items.length || (API_ENABLED && (!quote || quoteQuery.isFetching || quoteQuery.isError))) return
-    if (!DATES.some(({ value }) => value === data.date) || (!canDeliverToday && data.date === DATES[0].value)) {
+    if (
+      loading ||
+      !items.length ||
+      (API_ENABLED && (!quote || quoteQuery.isFetching || quoteQuery.isError))
+    )
+      return
+    if (
+      !DATES.some(({ value }) => value === data.date) ||
+      (!canDeliverToday && data.date === DATES[0].value)
+    ) {
       toast.error(t('checkout.err_date'))
       return
     }
@@ -343,9 +364,8 @@ export function CheckoutPage() {
           expectedTotal: quote?.total,
         }
         const serializedPayload = JSON.stringify(payload)
-        const idempotencyKey = pendingOrder?.payload === serializedPayload
-          ? pendingOrder.key
-          : crypto.randomUUID()
+        const idempotencyKey =
+          pendingOrder?.payload === serializedPayload ? pendingOrder.key : crypto.randomUUID()
         setPendingOrder({ payload: serializedPayload, key: idempotencyKey })
         const result = await apiCreateOrder(payload, idempotencyKey)
 
@@ -433,7 +453,11 @@ export function CheckoutPage() {
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden space-y-3"
                 >
-                  <Input label={t('checkout.recipient_name')} error={errors.recipientName?.message} {...register('recipientName')} />
+                  <Input
+                    label={t('checkout.recipient_name')}
+                    error={errors.recipientName?.message}
+                    {...register('recipientName')}
+                  />
                   <Input
                     label={t('checkout.recipient_phone')}
                     error={errors.recipientPhone?.message}
@@ -776,7 +800,9 @@ export function CheckoutPage() {
               )}
               <div className="flex justify-between font-semibold text-base pt-1 border-t border-border text-ink">
                 <span>{t('common.total')}</span>
-                <span className="tabular-nums text-green-deep">{API_ENABLED && !quote ? '—' : formatPrice(grandTotal)}</span>
+                <span className="tabular-nums text-green-deep">
+                  {API_ENABLED && !quote ? '—' : formatPrice(grandTotal)}
+                </span>
               </div>
             </div>
 
@@ -799,19 +825,41 @@ export function CheckoutPage() {
             {API_ENABLED && !user ? (
               <>
                 <p className="text-sm text-muted">{t('checkout.quote_login')}</p>
-                <Button type="button" fullWidth onClick={openModal}>{t('nav.login')}</Button>
+                <Button type="button" fullWidth onClick={openModal}>
+                  {t('nav.login')}
+                </Button>
               </>
             ) : (
               <>
-                {quoteQuery.isFetching && <p role="status" className="text-sm text-muted">{t('checkout.quote_pending')}</p>}
+                {quoteQuery.isFetching && (
+                  <p role="status" className="text-sm text-muted">
+                    {t('checkout.quote_pending')}
+                  </p>
+                )}
                 {quoteQuery.isError && (
                   <div role="alert" className="text-sm text-error">
                     <p>{extractError(quoteQuery.error).message}</p>
-                    <Button type="button" variant="outline" onClick={() => void quoteQuery.refetch()}>{t('catalog.retry')}</Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void quoteQuery.refetch()}
+                    >
+                      {t('catalog.retry')}
+                    </Button>
                   </div>
                 )}
-                <Button type="submit" fullWidth size="lg" loading={loading} disabled={API_ENABLED && (!quote || quoteQuery.isFetching || quoteQuery.isError)}>
-                  {loading ? '' : API_ENABLED && !quote ? t('cart.checkout') : t('checkout.pay_button', { total: formatPrice(grandTotal) })}
+                <Button
+                  type="submit"
+                  fullWidth
+                  size="lg"
+                  loading={loading}
+                  disabled={API_ENABLED && (!quote || quoteQuery.isFetching || quoteQuery.isError)}
+                >
+                  {loading
+                    ? ''
+                    : API_ENABLED && !quote
+                      ? t('cart.checkout')
+                      : t('checkout.pay_button', { total: formatPrice(grandTotal) })}
                 </Button>
               </>
             )}
@@ -992,7 +1040,9 @@ function SuccessScreen({ orderNum, earnedPts }: { orderNum: string; earnedPts: n
         >
           {t('checkout.order_number')} <span className="font-semibold text-ink">{orderNum}</span>
         </motion.p>
-        <p className="text-sm text-muted">{t(API_ENABLED ? 'checkout.order_success_hint' : 'checkout.demo_success_hint')}</p>
+        <p className="text-sm text-muted">
+          {t(API_ENABLED ? 'checkout.order_success_hint' : 'checkout.demo_success_hint')}
+        </p>
       </motion.div>
 
       {/* Earned points banner */}

@@ -68,9 +68,11 @@ export const useCartStore = create<CartStore>()(
 
       addItem: (product, size, opts = {}) => {
         if (!product.inStock || !product.sizes.some((variant) => variant.id === size.id)) return
-        const packaging = opts.packaging ?? (
-          product.packagingOptions.includes('no_basket') ? 'no_basket' : product.packagingOptions[0] ?? 'no_basket'
-        )
+        const packaging =
+          opts.packaging ??
+          (product.packagingOptions.includes('no_basket')
+            ? 'no_basket'
+            : (product.packagingOptions[0] ?? 'no_basket'))
         if (product.packagingOptions.length && !product.packagingOptions.includes(packaging)) return
         const stemCount = opts.stemCount
         const snapshotPrice = opts.snapshotPrice ?? unitPrice(product, size, packaging, stemCount)
@@ -84,7 +86,9 @@ export const useCartStore = create<CartStore>()(
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.id === key ? { ...i, quantity: Math.min(MAX_CART_LINE_QUANTITY, i.quantity + 1) } : i
+                i.id === key
+                  ? { ...i, quantity: Math.min(MAX_CART_LINE_QUANTITY, i.quantity + 1) }
+                  : i
               ),
             }
           }
@@ -106,7 +110,9 @@ export const useCartStore = create<CartStore>()(
           return
         }
         set((state) => ({
-          items: state.items.map((i) => i.id === id ? { ...i, quantity: Math.min(MAX_CART_LINE_QUANTITY, quantity) } : i),
+          items: state.items.map((i) =>
+            i.id === id ? { ...i, quantity: Math.min(MAX_CART_LINE_QUANTITY, quantity) } : i
+          ),
         }))
       },
 
@@ -134,7 +140,11 @@ export const useCartStore = create<CartStore>()(
           try {
             const res = await apiValidatePromo(code.trim(), subtotal)
             if (res.discountAmount <= 0) return false
-            set({ promoCode: res.code, promoDiscount: res.discountPercent, promoFixed: res.discountFixed })
+            set({
+              promoCode: res.code,
+              promoDiscount: res.discountPercent,
+              promoFixed: res.discountFixed,
+            })
             return true
           } catch {
             return false
