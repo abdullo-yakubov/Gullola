@@ -245,10 +245,24 @@ public static class DatabaseSeeder
         return product;
     }
 
+    /// <summary>Bundled sample photos (served by the front-end from /flowers). External stock URLs returned unrelated pictures.</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> LocalImages = new Dictionary<string, string[]>
+    {
+        ["gerbery-oranzhevye-15"] = ["/flowers/daisies.jpg", "/flowers/springMix.jpg"],
+        ["podsolnukhi-11"] = ["/flowers/yellowTulip.jpg", "/flowers/meadowFlowers.jpg"],
+        ["krasnye-rozy-25"] = ["/flowers/red.jpg", "/flowers/redRoseSingle.jpg"],
+        ["rozovye-piony-15"] = ["/flowers/peony.jpg", "/flowers/pinkRoseMix.jpg"],
+        ["belye-lilii-7"] = ["/flowers/whiteChrysanthemum.jpg", "/flowers/whiteEustoma.jpg"],
+        ["svadebnyy-buket-nevesta"] = ["/flowers/whitePeony.jpg", "/flowers/whiteRoseMono.jpg"],
+        ["lugovoy-miks-25"] = ["/flowers/meadowFlowers.jpg", "/flowers/gardenMix.jpg"],
+        ["orkhidei-belye-3"] = ["/flowers/exotic.jpg", "/flowers/whiteEustoma.jpg"],
+    };
+
     private static void AddImages(AppDbContext db, Product product, params string[] urls)
     {
-        for (int i = 0; i < urls.Length; i++)
-            db.ProductImages.Add(new ProductImage { ProductId = product.Id, Url = urls[i], SortOrder = i + 1 });
+        var images = LocalImages.TryGetValue(product.Slug, out var local) ? local : urls;
+        for (int i = 0; i < images.Length; i++)
+            db.ProductImages.Add(new ProductImage { ProductId = product.Id, Url = images[i], SortOrder = i + 1 });
     }
 
     private static void AddSizes(AppDbContext db, Product product, params (SizeLabel Label, int Price, int OldPrice)[] sizes)

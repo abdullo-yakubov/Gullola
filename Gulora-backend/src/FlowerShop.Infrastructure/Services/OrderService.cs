@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlowerShop.Infrastructure.Services;
 
-public class OrderService(AppDbContext db, LoyaltyService loyalty, PricingService pricing)
+public class OrderService(AppDbContext db, LoyaltyService loyalty, PricingService pricing,
+    FlowerShop.Application.Interfaces.IInventoryService inventory, FlowerShop.Application.Interfaces.IOutboxPublisher outbox)
 {
     /// <summary>Arbitrary constant key for pg_advisory_xact_lock — serializes order numbering.</summary>
     private const long OrderNumberLockKey = 0x464C_5752_0001;
@@ -119,6 +120,17 @@ public class OrderService(AppDbContext db, LoyaltyService loyalty, PricingServic
             });
         }
 
+        // Stock is enforced for every product that has inventory batches (SKU = product slug).
+        foreach (var item in quote.Items)
+        {
+            var sku = item.Product.Slug;
+            if (!await db.InventoryBatches.AnyAsync(b => b.Sku == sku, ct)) continue;
+            var reserved = await inventory.ReserveForReferenceAsync($"order:{order.Id}:{sku}", sku, item.Quantity, TimeSpan.FromDays(7), ct: ct);
+            if (!reserved.Success)
+                throw new AppException("CONFLICT", reserved.ErrorMessage ?? $"Товара «{item.Product.NameRu}» нет в наличии");
+        }
+        await outbox.PublishAsync("order.created", new { orderId = order.Id, order.OrderNumber, order.Total }, order.OrderNumber, ct);
+
         foreach (var addon in quote.Addons)
         {
             db.OrderAddons.Add(new OrderAddon
@@ -185,6 +197,8 @@ public class OrderService(AppDbContext db, LoyaltyService loyalty, PricingServic
             CreatedAt = now
         });
 
+        await inventory.ReleaseByReferenceAsync($"order:{order.Id}", ct);
+        await outbox.PublishAsync("order.cancelled", new { orderId = order.Id, order.OrderNumber }, order.OrderNumber, ct);
         await loyalty.RevertOrderAsync(userId, order, ct);
 
         if (order.PromoCode is not null)

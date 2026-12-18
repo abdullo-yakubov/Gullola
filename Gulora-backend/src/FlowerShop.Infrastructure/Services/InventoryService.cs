@@ -69,10 +69,10 @@ public class InventoryService(AppDbContext db) : IInventoryService
     }
 
     public Task<int> ReleaseByReferenceAsync(string reference, CancellationToken ct = default) =>
-        RetryAsync(() => CloseAsync(r => r.Reference == reference, ReservationStatus.Released, InventoryMovementType.Release, null, ct), 0);
+        RetryAsync(() => CloseAsync(r => r.Reference == reference || r.Reference.StartsWith(reference + ":"), ReservationStatus.Released, InventoryMovementType.Release, null, ct), 0);
 
     public Task<int> ConsumeByReferenceAsync(string reference, CancellationToken ct = default) =>
-        RetryAsync(() => CloseAsync(r => r.Reference == reference, ReservationStatus.Consumed, InventoryMovementType.Consume, null, ct), 0);
+        RetryAsync(() => CloseAsync(r => r.Reference == reference || r.Reference.StartsWith(reference + ":"), ReservationStatus.Consumed, InventoryMovementType.Consume, null, ct), 0);
 
     public async Task<int> ExpireReservationsAsync(DateTime? nowUtc = null, CancellationToken ct = default)
     {
@@ -141,6 +141,7 @@ public class InventoryService(AppDbContext db) : IInventoryService
     /// <summary>Retries when another transaction modified the same batches (xmin mismatch).</summary>
     private async Task<T> RetryAsync<T>(Func<Task<T>> action, T onExhausted, bool countReservations = false)
     {
+        if (db.Database.CurrentTransaction is not null) return await action();
         for (var attempt = 1; ; attempt++)
         {
             try { return await action(); }
@@ -154,5 +155,5 @@ public class InventoryService(AppDbContext db) : IInventoryService
 
     // The in-memory provider used by some unit tests does not support transactions.
     private async Task<IDbContextTransaction?> BeginAsync(CancellationToken ct) =>
-        db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
+        db.Database.IsRelational() && db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
 }

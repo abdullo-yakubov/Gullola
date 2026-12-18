@@ -49,3 +49,13 @@
 - Migration `AddReservationsOutboxRetry` applied to a fresh PG 17 container.
 - Backend tests: 106 PASS / 0 FAIL / 0 skipped with PG; frontend not re-run in this batch (NOT RUN).
 - Not done: inventory wiring into OrderService, real payment webhooks, Bouquet Studio BOM, SignalR, CRM/finance/marketplace/B2B, CI/Docker/backup updates, full project launch.
+
+## Update 2026-12-19 (batch 2A: order workflow, demo data, /health)
+
+- M08/M09 order workflow: `OrderWorkflowService` + `StaffOrdersController` (`GET api/v1/staff/orders`, `POST api/v1/staff/orders/{id}/status`). Transitions are permission-gated (`orders.prepare`, `orders.deliver`, `orders.view.all`), stock is consumed on `preparing`, released on `cancelled`, history and `order.status_changed` outbox event are written. Status: PARTIAL (no PG regression test for the workflow yet).
+- Order creation reserves FEFO stock per item (idempotent by reference) and publishes `order.created`; cancel releases it.
+- Dev-only `DemoDataSeeder`: 12 demo users (one per role, phones +992900000000..+992900000011), stock batches per product, repairs stale product image URLs. Mock SMS OTP code is `123456` (Development only).
+- Product seed images now use bundled photos from `/flowers/*` (front-end `public/`), not external stock URLs.
+- `GET /health` added.
+- Manual E2E (local API + PG17, NOT automated): customer -> 403 on staff status change; florist preparing/QC/ready OK; courier assign/in_transit/delivered OK; transition after delivery -> 409; reservation ends as `Consumed`. Cancel-releases-stock path covered only by unit/PG-gated tests (NOT RUN end-to-end).
+- Backend tests: 116 passed / 9 skipped (PG-gated) / 0 failed.

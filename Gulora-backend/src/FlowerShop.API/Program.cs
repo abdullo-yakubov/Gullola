@@ -34,6 +34,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<LoyaltyService>();
 builder.Services.AddScoped<PricingService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<OrderWorkflowService>();
 builder.Services.AddScoped<ProductRepository>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IPaymentGateway, SandboxPaymentGateway>();
@@ -149,6 +150,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     await DatabaseSeeder.SeedAsync(db);
+    if (app.Environment.IsDevelopment())
+        await DemoDataSeeder.SeedAsync(db);
 }
 
 app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
@@ -172,5 +175,9 @@ app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Flower Shop
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/health", async (FlowerShop.Infrastructure.Persistence.AppDbContext db, CancellationToken ct) =>
+    await db.Database.CanConnectAsync(ct)
+        ? Results.Ok(new { status = "healthy", service = "gulora-api", version = "1.0.0" })
+        : Results.Json(new { status = "unhealthy" }, statusCode: 503)).AllowAnonymous();
 
 app.Run();

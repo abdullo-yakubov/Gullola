@@ -26,9 +26,22 @@ public static class OrderStateMachine
         [OrderStatus.Cancelled] = new() { OrderStatus.RefundPending, OrderStatus.Refunded }
     };
 
+    /// <summary>Legacy/alias statuses collapse to the canonical lifecycle state.</summary>
+    public static OrderStatus Canonical(OrderStatus s) => s switch
+    {
+        OrderStatus.Accepted => OrderStatus.Confirmed,
+        OrderStatus.Assembling => OrderStatus.Preparing,
+        OrderStatus.PhotoReady => OrderStatus.AwaitingCustomerApproval,
+        OrderStatus.CourierEnRoute => OrderStatus.InTransit,
+        _ => s
+    };
+
     public static bool CanTransition(OrderStatus from, OrderStatus to)
-        => from == to || (AllowedTransitions.TryGetValue(from, out var allowed) && allowed.Contains(to));
+    {
+        from = Canonical(from); to = Canonical(to);
+        return from == to || (AllowedTransitions.TryGetValue(from, out var allowed) && allowed.Contains(to));
+    }
 
     public static IReadOnlyCollection<OrderStatus> GetAllowedNextStates(OrderStatus current)
-        => AllowedTransitions.TryGetValue(current, out var allowed) ? allowed : Array.Empty<OrderStatus>();
+        => AllowedTransitions.TryGetValue(Canonical(current), out var allowed) ? allowed : Array.Empty<OrderStatus>();
 }
