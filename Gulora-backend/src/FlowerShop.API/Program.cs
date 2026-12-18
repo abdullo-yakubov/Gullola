@@ -53,7 +53,10 @@ builder.Services.AddSingleton<IFileStorageService>(sp =>
 });
 
 var smsProvider = builder.Configuration["Sms:Provider"] ?? "Mock";
-if (builder.Environment.IsDevelopment() || smsProvider.Equals("mock", StringComparison.OrdinalIgnoreCase))
+var mockSms = smsProvider.Equals("mock", StringComparison.OrdinalIgnoreCase);
+if (mockSms && !builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("Testing"))
+    throw new InvalidOperationException("Sms:Provider=Mock is allowed only in Development. Configure a real SMS provider.");
+if (builder.Environment.IsDevelopment() || mockSms)
     builder.Services.AddScoped<ISmsService, MockSmsService>();
 else
     builder.Services.AddScoped<ISmsService, EskizSmsService>();

@@ -8,11 +8,12 @@ using FlowerShop.Domain.Enums;
 using FlowerShop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 
 namespace FlowerShop.Infrastructure.Services;
 
-public class AuthService(AppDbContext db, ISmsService sms, IConfiguration config)
+public class AuthService(AppDbContext db, ISmsService sms, IConfiguration config, IHostEnvironment env)
 {
     private readonly JwtSettings _jwt = config.GetSection("Jwt").Get<JwtSettings>()!;
 
@@ -23,7 +24,9 @@ public class AuthService(AppDbContext db, ISmsService sms, IConfiguration config
         if (sendCount >= 5)
             throw new AppException("RATE_LIMIT", "Превышен лимит отправок OTP");
 
-        var isMock = config["Sms:Provider"]?.Equals("mock", StringComparison.OrdinalIgnoreCase) == true;
+        // A predictable code is allowed only in Development; elsewhere it would be an auth bypass.
+        var isMock = env.IsDevelopment()
+            && config["Sms:Provider"]?.Equals("mock", StringComparison.OrdinalIgnoreCase) == true;
         var code = isMock ? "123456" : RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         var otp = new OtpCode
         {

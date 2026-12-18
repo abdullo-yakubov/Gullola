@@ -30,7 +30,7 @@ services:
       - Jwt__SecretKey=${JWT_SECRET_KEY:?Set JWT_SECRET_KEY (32+ chars) in .env}
       - Jwt__Issuer=${JWT_ISSUER:-flowershop}
       - Jwt__Audience=${JWT_AUDIENCE:-flowershop-app}
-      - Sms__Provider=${SMS_PROVIDER:-mock}
+      - Sms__Provider=${SMS_PROVIDER:?set SMS_PROVIDER (eskiz); Mock is Development-only}
       - Sms__EskizEmail=${ESKIZ_EMAIL:-}
       - Sms__EskizPassword=${ESKIZ_PASSWORD:-}
       - FileStorage__BasePath=/app/uploads
